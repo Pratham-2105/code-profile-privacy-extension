@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Code Profile Privacy</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #161920;
+      --border:    #252a35;
+      --accent:    #4ade80;
+      --accent-dim:#1a3a26;
+      --muted:     #5a6475;
+      --text:      #e2e8f0;
+      --text-dim:  #8895a7;
+      --mono:      'Courier New', Courier, monospace;
+      --sans:      -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --radius:    10px;
+      --transition: 200ms ease;
+    }
+
+    body {
+      width: 300px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-dim);
+      border: 1.5px solid var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent);
+    }
+
+    .title   { font-size: 13px; font-weight: 600; color: var(--text); }
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* ── Main Toggle Card ── */
+    .card {
+      margin: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: border-color var(--transition);
+    }
+
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent-dim), 0 4px 20px rgba(74,222,128,0.06);
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .card-desc  { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+    /* ── Toggle Switch ── */
+    .toggle-wrap {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-wrap input {
+      opacity: 0; width: 0; height: 0; position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      background: var(--border);
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid transparent;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform var(--transition), background var(--transition);
+    }
+
+    input:checked + .toggle-track {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    input:checked + .toggle-track::after {
+      transform: translateX(20px);
+      background: var(--accent);
+    }
+
+    /* ── Status Row ── */
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+
+    .dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .status-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      flex: 1;
+    }
+
+    .status-text span { color: var(--text); font-weight: 600; }
+
+    .platform-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--border);
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
+    .platform-badge.detected {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    /* ── Notice (not on profile page) ── */
+    .notice {
+      margin: 0 16px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .notice-icon { color: var(--muted); flex-shrink: 0; margin-top: 1px; }
+
+    .notice-text {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    /* ── Shortcut Hint ── */
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px 16px;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--mono);
+    }
+
+    kbd {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title">Code Profile Privacy</div>
+        <div class="subtitle">identity masking</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Toggle Card -->
+  <div class="card" id="mainCard">
+    <div class="card-row">
+      <div>
+        <div class="card-title">Privacy Mode</div>
+        <div class="card-desc">Hides sidebar, title &amp; URL</div>
+      </div>
+      <label class="toggle-wrap" aria-label="Toggle privacy mode">
+        <input type="checkbox" id="privacyToggle" />
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="status-row">
+      <div class="dot" id="statusDot"></div>
+      <div class="status-text" id="statusText">Status: <span>OFF</span></div>
+      <div class="platform-badge" id="platformBadge">—</div>
+    </div>
+  </div>
+
+  <!-- Notice: not on a profile page -->
+  <div class="notice" id="notOnProfileNotice">
+    <div class="notice-icon">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <div class="notice-text">
+      Navigate to a supported coding platform profile page to activate privacy mode.
+    </div>
+  </div>
+
+  <!-- Keyboard shortcut hint -->
+  <div class="shortcut-row">
+    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd>
+    <span>to toggle</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

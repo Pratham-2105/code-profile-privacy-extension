@@ -1,0 +1,10 @@
+/**
+ * styles.css
+ *
+ * Injected into supported coding platform pages.
+ * Defines the visual class applied by content.js when privacy mode is active.
+ */
+
+.cpp-hidden {
+  display: none !important;
+}
