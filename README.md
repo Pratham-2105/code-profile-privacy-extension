@@ -1,60 +1,91 @@
-# Code Profile Privacy Mode — Chrome Extension
+# 🛡️ Code Profile Privacy Mode
 
-A Chrome Extension (Manifest V3) that hides identity information on coding platform profile pages while keeping performance statistics fully visible. Share your stats without exposing your personal details.
+A Chrome Extension (Manifest V3) that hides identity information on coding platform profile pages while keeping all performance statistics fully visible. Share your stats, contest ratings, and problem-solving history — without exposing your username, avatar, or personal details.
 
----
-
-## Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────┐
-│                  Chrome Extension                    │
-│                                                      │
-│  popup.html / popup.js                               │
-│  ├── Toggle switch → sends SET_PRIVACY message       │
-│  ├── Blur toggle   → sends SET_BLUR_MODE message     │
-│  └── Reads state via GET_STATE message               │
-│                                                      │
-│  content.js  (injected into coding platform pages)   │
-│  ├── Calls detectAdapter() from siteAdapters.js      │
-│  ├── Reads chrome.storage.local for persisted state  │
-│  ├── Applies .cpp-hidden / .cpp-blurred CSS classes  │
-│  ├── MutationObserver — reapplies after SPA renders  │
-│  └── Keyboard shortcut listener (Ctrl+Shift+H)       │
-│                                                      │
-│  siteAdapters.js — platform selector registry        │
-│  styles.css      — injected hide/blur CSS classes    │
-└─────────────────────────────────────────────────────┘
-```
-
-### Data Flow
-
-```
-User clicks toggle
-      │
-      ▼
-popup.js sends { type: "SET_PRIVACY", enabled: true }
-      │
-      ▼
-content.js receives message
-      │
-      ├── saves to chrome.storage.local
-      ├── calls hideSidebar() or showSidebar()
-      └── sends PRIVACY_STATE_CHANGED back to popup
-```
+![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-4ade80?style=flat&logo=googlechrome&logoColor=white)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-4ade80?style=flat)
+![Vanilla JS](https://img.shields.io/badge/Vanilla-JavaScript-4ade80?style=flat&logo=javascript&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-4ade80?style=flat)
 
 ---
 
-## Folder Structure
+## What It Does
 
+When Privacy Mode is **ON**, the extension:
+
+- ✅ Hides the identity sidebar (avatar, username, location, links, followers)
+- ✅ Hides extra username references scattered across the page (graph legends, nav links, headings)
+- ✅ Replaces the browser tab title with a generic name
+- ✅ Replaces the URL bar path with a masked path so your handle isn't visible
+- ✅ Leaves contest ratings, problem counts, difficulty charts, badges, and activity graphs completely untouched
+
+When Privacy Mode is **OFF**, everything is restored exactly as it was — sidebar, tab title, and URL.
+
+---
+
+## Supported Platforms
+
+| Platform | Profile URL Pattern | Hidden Elements |
+|---|---|---|
+| **LeetCode** | `leetcode.com/u/<username>/` | Left sidebar (avatar, name, bio, links, community stats) |
+| **Codeforces** | `codeforces.com/profile/<handle>` | Userbox, rating graph legend, caption heading, rated-user links, top-right nav username |
+| **CodeChef** | `codechef.com/users/<username>` | User details sidebar, avatar, username |
+| **HackerRank** | `hackerrank.com/profile/<username>` | Profile sidebar, social links, username |
+| **AtCoder** | `atcoder.jp/users/<username>` | User info panel, username links |
+| **GeeksforGeeks** | `geeksforgeeks.org/user/<username>/` | Profile picture section, personal info, username |
+
+---
+
+## Installation
+
+### Developer Mode (Load Unpacked)
+
+1. **Clone or download this repository**
+```bash
+   git clone https://github.com/yourusername/code-profile-privacy.git
 ```
-chrome-extension/
-├── manifest.json       ← Extension config, permissions, commands
-├── content.js          ← DOM manipulation, observer, toggle logic
-├── siteAdapters.js     ← Platform selector registry (loaded before content.js)
-├── popup.html          ← Popup UI markup
-├── popup.js            ← Popup interaction logic
-├── styles.css          ← Injected CSS for .cpp-hidden and .cpp-blurred
+
+2. Open Chrome and go to:
+```
+   chrome://extensions
+```
+
+3. Enable **Developer Mode** (toggle in the top-right corner)
+
+4. Click **"Load unpacked"**
+
+5. Select the `code-profile-privacy/` folder — the one containing `manifest.json`
+
+6. The shield icon will appear in your Chrome toolbar
+   > If you don't see it, click the 🧩 puzzle icon in the toolbar and pin the extension
+
+---
+
+## Usage
+
+1. Navigate to a supported coding platform profile page
+2. Click the **shield icon** in the toolbar to open the popup
+3. Flip the **Privacy Mode** toggle to ON
+
+Or use the keyboard shortcut directly on the page:
+```
+Ctrl + Shift + H    (Windows / Linux)
+Cmd  + Shift + H    (Mac)
+```
+
+Toggle again to restore everything — the sidebar reappears, the tab title and URL bar return to normal.
+
+---
+
+## File Structure
+```
+code-profile-privacy/
+├── manifest.json        ← MV3 config, permissions, keyboard shortcut declaration
+├── siteAdapters.js      ← Platform selector registry (loaded before content.js)
+├── content.js           ← DOM manipulation, MutationObserver, toggle logic
+├── popup.html           ← Popup UI
+├── popup.js             ← Popup interaction and state management
+├── styles.css           ← Injected CSS (.cpp-hidden)
 └── icons/
     ├── icon16.png
     ├── icon32.png
@@ -64,195 +95,162 @@ chrome-extension/
 
 ---
 
-## Installation (Local / Developer Mode)
+## How It Works
 
-1. Clone or download this repository.
-
-2. Open Chrome and navigate to:
-   ```
-   chrome://extensions
-   ```
-
-3. Enable **Developer mode** (toggle in the top-right corner).
-
-4. Click **"Load unpacked"**.
-
-5. Select the `chrome-extension/` folder.
-
-6. The extension icon will appear in the Chrome toolbar.
-
----
-
-## Usage
-
-1. Navigate to a supported coding platform's **profile page**.
-   - LeetCode: `leetcode.com/u/<username>/`
-   - Codeforces: `codeforces.com/profile/<handle>`
-   - Others: see Supported Platforms below
-
-2. Click the **shield icon** in the toolbar to open the popup.
-
-3. Flip the **Privacy Mode** toggle to ON.
-   - The left identity sidebar will disappear immediately.
-   - Your contest ratings, problem counts, and difficulty charts remain visible.
-
-4. Alternatively, press **Ctrl+Shift+H** (Cmd+Shift+H on Mac) to toggle without opening the popup.
-
-5. Enable **Blur Mode** in the popup options if you prefer a blurred sidebar over a hidden one.
-
----
-
-## Supported Platforms
-
-| Platform        | Domain               | Profile URL Pattern                        |
-|-----------------|----------------------|--------------------------------------------|
-| LeetCode        | leetcode.com         | `leetcode.com/u/<username>/`               |
-| Codeforces      | codeforces.com       | `codeforces.com/profile/<handle>`          |
-| CodeChef        | codechef.com         | `codechef.com/users/<username>`            |
-| HackerRank      | hackerrank.com       | `hackerrank.com/profile/<username>`        |
-| AtCoder         | atcoder.jp           | `atcoder.jp/users/<username>`              |
-| GeeksforGeeks   | geeksforgeeks.org    | `geeksforgeeks.org/user/<username>/`       |
-
----
-
-## Adding Support for a New Platform
-
-Open `siteAdapters.js` and add a new entry to the `SITE_ADAPTERS` object.
-
-### Step-by-step
-
-**1. Identify the profile URL pattern.**
-
-Open DevTools on the profile page and inspect the URL. Example for a fictional platform:
-
+### Architecture
 ```
-https://newsite.io/user/johndoe
+Keyboard shortcut / Popup toggle
+         │
+         ▼
+    content.js
+    ├── detectAdapter()        → matches hostname + URL to a platform adapter
+    ├── findSidebarElement()   → tries primary selector, then fallbacks in order
+    ├── hideSidebar()          → stamps .cpp-hidden on the sidebar element
+    ├── hideExtras()           → hides additional identity elements per platform
+    ├── maskPageTitle()        → replaces document.title with a generic string
+    ├── maskPageURL()          → calls history.replaceState() with masked path
+    └── MutationObserver       → reapplies after React/SPA re-renders (debounced 250ms)
 ```
 
-**2. Find the sidebar / identity container CSS selector.**
-
-In DevTools → Elements, right-click the sidebar → "Copy selector" or inspect class names.
-
-**3. Add the adapter:**
-
-```javascript
-newsite: {
-  domain: "newsite.io",                  // hostname match string
-  name: "NewSite",                       // human-readable name for popup badge
-  isProfile(href) {
-    // Return true only on profile pages — avoids firing on problem/contest pages
-    return /newsite\.io\/user\//.test(href);
-  },
-  selectors: {
-    sidebar: ".user-profile-sidebar",    // primary selector
-    fallbacks: [
-      ".profile-left-panel",             // tried if primary fails
-      'div[class*="user-card"]',         // attribute substring match (resilient)
-    ],
-    extras: {
-      // Optional: additional elements to hide
-      socialLinks: ".social-media-links",
-    },
-  },
-},
+### Data Flow
+```
+User clicks toggle in popup
+         │
+         ▼
+popup.js → chrome.tabs.sendMessage({ type: "SET_PRIVACY", enabled: true })
+         │
+         ▼
+content.js receives message
+    ├── saves state to chrome.storage.local
+    ├── calls applyPrivacyMode()
+    └── sends PRIVACY_STATE_CHANGED back to popup (if open)
 ```
 
-**4. Add the domain to `manifest.json` host_permissions:**
+### URL Masking
 
-```json
-"*://*.newsite.io/*"
+Each platform defines a `maskedPath` in `siteAdapters.js`. The path is chosen to still match the platform's own `isProfile()` regex — this ensures the extension keeps detecting the page correctly and toggling works on/off as many times as you like after the URL is replaced.
+```
+LeetCode      →  /u/hidden-profile/
+Codeforces    →  /profile/hidden-profile
+CodeChef      →  /users/hidden-profile
+HackerRank    →  /profile/hidden-profile
+AtCoder       →  /users/hidden-profile
+GeeksforGeeks →  /user/hidden-profile/
 ```
 
-**5. Add it to the content_scripts matches array in `manifest.json`:**
-
-```json
-"*://*.newsite.io/*"
-```
-
-**6. Reload the extension** at `chrome://extensions`.
-
-### Selector Robustness Tips
-
-- Prefer **class substring matches** (`[class*="profile"]`) over exact Tailwind/CSS-module hashes.
-- Add **multiple fallbacks** from broad to specific.
-- Test by temporarily adding `console.log(document.querySelector(yourSelector))` in the browser console on the target page.
-
----
-
-## Example Adapter: Codeforces
-
-Already included in `siteAdapters.js`. For reference:
-
-```javascript
-codeforces: {
-  domain: "codeforces.com",
-  name: "Codeforces",
-  isProfile(href) {
-    return /codeforces\.com\/profile\//.test(href);
-  },
-  selectors: {
-    sidebar: ".userbox",
-    fallbacks: [
-      "#pageContent .userbox",
-      ".roundbox.sidebox",
-      'div[class*="user-rank"]',
-    ],
-    extras: {
-      socialLinks: ".userSocialLinks, .user-links",
-    },
-  },
-},
-```
-
-The `.userbox` selector targets Codeforces' stable left panel containing avatar, handle, country flag, rating, and friend list.
-
----
-
-## Technical Design Notes
-
-### Why MutationObserver?
-
-LeetCode uses React with client-side routing. When you navigate to a profile page, the URL changes but no full page load occurs — the sidebar is injected into the DOM dynamically, sometimes 500ms–1s after URL change. The MutationObserver watches `document.body` and re-runs `applyPrivacyMode()` whenever the DOM changes (debounced at 250ms to avoid thrashing).
-
-### Why CSS Classes Instead of inline style?
-
-Using `.cpp-hidden { display: none !important; }` instead of `element.style.display = "none"` means:
-- It's undoable by toggling a class (no need to remember the original `display` value).
-- It avoids conflicts with inline styles set by the site's own JavaScript.
-- The `!important` overrides any specificity issues.
+> **⚠️ Note:** If you click the masked URL in the address bar and press Enter, Chrome will try to navigate to the fake path. Toggle Privacy Mode OFF before copying or sharing your real profile link.
 
 ### Selector Fallback Chain
-
 ```
 findSidebarElement(adapter)
   └── tries adapter.selectors.sidebar
   └── tries adapter.selectors.fallbacks[0]
   └── tries adapter.selectors.fallbacks[1]
   └── ...
-  └── returns null (logs warning, retries on next mutation)
+  └── returns null → logs warning, retries on next MutationObserver callback
 ```
 
-This makes the extension resilient to minor class renames from site updates.
+This keeps the extension working even when a platform makes minor CSS class changes.
 
 ---
 
-## Bonus Features Implemented
+## Adding a New Platform
 
-| Feature | Implementation |
-|---------|---------------|
-| **Blur Mode** | `.cpp-blurred` applies `filter: blur(12px)` instead of `display: none` |
-| **Extra element hiding** | `extras` object in each adapter hides secondary identity elements |
-| **SPA navigation** | Second `MutationObserver` watches for URL changes and re-runs detection |
-| **Real-time popup sync** | `PRIVACY_STATE_CHANGED` message keeps popup toggle in sync with keyboard shortcut |
+Open `siteAdapters.js` and add a new entry to the `SITE_ADAPTERS` object:
+```javascript
+newsite: {
+  domain: "newsite.io",
+  name: "NewSite",
+  // maskedPath must still match isProfile() so toggling keeps working after URL is replaced
+  maskedPath: "/user/hidden-profile",
+  isProfile(href) {
+    return /newsite\.io\/user\//.test(href);
+  },
+  selectors: {
+    sidebar: ".user-profile-sidebar",      // primary selector
+    fallbacks: [
+      ".profile-left-panel",               // tried if primary fails
+      'div[class*="user-card"]',           // substring match — survives class renames
+    ],
+    extras: {
+      socialLinks: ".social-media-links",  // any extra identity elements
+      username:    ".profile-username",
+    },
+  },
+},
+```
+
+Then add the domain to **both** arrays in `manifest.json`:
+```json
+"host_permissions": [
+  "*://*.newsite.io/*"
+],
+"content_scripts": [
+  {
+    "matches": [
+      "*://*.newsite.io/*"
+    ]
+  }
+]
+```
+
+Reload the extension at `chrome://extensions` — done.
+
+### Selector Tips
+
+- Prefer **class substring matches** (`[class*="profile"]`) over exact Tailwind or CSS Module hashes — these change on every build
+- Always add **2–3 fallback selectors** ordered from specific to broad
+- Test in the DevTools console on the live page: `document.querySelector(".your-selector")`
 
 ---
 
-## Permissions Justification
+## Permissions
 
 | Permission | Reason |
-|------------|--------|
-| `storage` | Persist privacy mode on/off and blur mode state across browser sessions |
-| `activeTab` | Send messages to the currently active tab's content script from the popup |
+|---|---|
+| `storage` | Persist privacy mode state across browser sessions |
+| `activeTab` | Send messages from popup to the current tab's content script |
 | `host_permissions` | Required by Manifest V3 to inject content scripts into specific domains |
 
-No `tabs`, `cookies`, `history`, or broad `<all_urls>` permissions are requested.
+No `tabs`, `history`, `cookies`, or broad `<all_urls>` permissions are used.
+
+---
+
+## Known Limitations
+
+- **Platform UI updates** — if a site significantly redesigns its profile page, selectors may stop matching. The fallback chain absorbs minor changes; bigger redesigns will need a selector update in `siteAdapters.js`.
+
+---
+
+## Contributing
+
+Pull requests are welcome, especially new platform adapters.
+
+1. Fork the repo
+2. Add your adapter in `siteAdapters.js` following the pattern above
+3. Test on a real profile page — verify the toggle works correctly multiple times in a row
+4. Open a PR describing which selectors you used and why
+
+---
+
+## Changelog
+
+### v1.0.0
+- LeetCode support — full left sidebar hiding
+- Codeforces support — userbox sidebar, rating graph legend, caption heading (`→ username`), rated-user links under avatar, top-right nav bar username link
+- CodeChef, HackerRank, AtCoder, GeeksforGeeks adapters
+- Site adapter architecture with primary selector + fallback chain
+- Per-platform `maskedPath` — fixes toggle getting permanently stuck after URL replacement
+- Tab title masking — replaced with generic platform name while privacy is ON
+- URL bar masking via `history.replaceState()`
+- Privacy mode toggle via popup UI with live status indicator
+- Keyboard shortcut `Ctrl+Shift+H` / `Cmd+Shift+H`
+- MutationObserver for React/SPA dynamic DOM rendering (debounced 250ms)
+- SPA navigation detection for client-side routing (LeetCode)
+- Popup stays in sync with keyboard shortcut via `PRIVACY_STATE_CHANGED` message
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE) for details.
